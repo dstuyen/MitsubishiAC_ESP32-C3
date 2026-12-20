@@ -1,0 +1,15 @@
+# Personal configuration (WiFi password, OTA password) – never commit
+firmware/MitsubishiAC/config.h
+
+# Build output
+build/
+*.bin
+*.elf
+*.map
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
