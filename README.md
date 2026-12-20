@@ -77,6 +77,13 @@ through the **CN105** port, using an **ESP32-C3**. No cloud, no Home Assistant r
 
 Full list: [hardware/BOM.md](hardware/BOM.md).
 
+<table>
+  <tr>
+    <td align="center"><img src="hardware/esp32-c3-supermini.jpg" width="240" alt="ESP32-C3 SuperMini"><br><sub>ESP32-C3 SuperMini (back): 5V, G, 3.3 on the left, GPIO6 / GPIO7 on the right</sub></td>
+    <td align="center"><img src="hardware/level-shifter.jpg" width="240" alt="Level shifter"><br><sub>4-channel level shifter: HV side (5 V) on top, LV side (3.3 V) at the bottom</sub></td>
+  </tr>
+</table>
+
 ### Wiring
 
 ![Wiring diagram](hardware/wiring.png)
@@ -91,6 +98,13 @@ Full list: [hardware/BOM.md](hardware/BOM.md).
 | – | 3.3 V | ESP **3V3** → level shifter **LV** |
 
 UART: 2400 baud, 8E1. Protocol details: [docs/protocol-CN105.md](docs/protocol-CN105.md).
+
+<table>
+  <tr>
+    <td align="center"><img src="hardware/assembled-harness.jpg" width="240" alt="Assembled harness"><br><sub>Assembled: ESP32-C3 + level shifter + JST PAP-05V-S plug</sub></td>
+    <td align="center"><img src="hardware/cn105-connected.jpg" width="240" alt="CN105 connected"><br><sub>JST plug in the CN105 socket of the indoor unit board (breaker OFF while plugging)</sub></td>
+  </tr>
+</table>
 
 **Power note:** the ESP is normally powered from CN105 pin 3 (5 V). On some units this rail is too weak
 for Wi-Fi bursts (the ESP keeps rebooting). In that case use pin 1 (12 V) through a buck converter set
@@ -112,10 +126,12 @@ MitsubishiAC_ESP32-C3/
 │       └── CN105_Test.ino
 ├── hardware/
 │   ├── wiring.png
+│   ├── *.jpg                ← photos of the boards and the assembly
 │   └── BOM.md
 └── docs/
     ├── protocol-CN105.md
-    └── troubleshooting.md
+    ├── troubleshooting.md
+    └── screenshot-0*.PNG    ← web UI screenshots
 ```
 
 ### Installation
@@ -321,6 +337,13 @@ This project is an independent implementation; no code was copied from those pro
 
 Danh sách đầy đủ: [hardware/BOM.md](hardware/BOM.md).
 
+<table>
+  <tr>
+    <td align="center"><img src="hardware/esp32-c3-supermini.jpg" width="240" alt="ESP32-C3 SuperMini"><br><sub>ESP32-C3 SuperMini (mặt sau): 5V, G, 3.3 bên trái, GPIO6 / GPIO7 bên phải</sub></td>
+    <td align="center"><img src="hardware/level-shifter.jpg" width="240" alt="Mạch chuyển mức"><br><sub>Mạch chuyển mức 4 kênh: phía HV (5 V) ở trên, phía LV (3.3 V) ở dưới</sub></td>
+  </tr>
+</table>
+
 ### Sơ đồ đấu dây
 
 ![Sơ đồ đấu dây](hardware/wiring.png)
@@ -335,6 +358,13 @@ Danh sách đầy đủ: [hardware/BOM.md](hardware/BOM.md).
 | – | 3.3 V | Chân **3V3** của ESP → **LV** mạch chuyển mức |
 
 UART: 2400 baud, 8E1. Chi tiết giao thức: [docs/protocol-CN105.md](docs/protocol-CN105.md).
+
+<table>
+  <tr>
+    <td align="center"><img src="hardware/assembled-harness.jpg" width="240" alt="Bộ mạch đã hàn"><br><sub>Bộ mạch đã hàn: ESP32-C3 + mạch chuyển mức + giắc JST PAP-05V-S</sub></td>
+    <td align="center"><img src="hardware/cn105-connected.jpg" width="240" alt="Giắc đã cắm vào CN105"><br><sub>Giắc JST cắm vào cổng CN105 trên board dàn lạnh (ngắt CB trước khi cắm)</sub></td>
+  </tr>
+</table>
 
 **Lưu ý về nguồn:** bình thường ESP lấy nguồn từ chân 3 (5 V) của CN105. Trên một số máy, nguồn này yếu,
 không đủ dòng khi ESP phát WiFi, khiến ESP liên tục khởi động lại. Khi đó lấy nguồn từ chân 1 (12 V) qua mạch hạ áp,
@@ -356,10 +386,12 @@ MitsubishiAC_ESP32-C3/
 │       └── CN105_Test.ino
 ├── hardware/
 │   ├── wiring.png
+│   ├── *.jpg                ← ảnh các board và bộ mạch đã lắp
 │   └── BOM.md
 └── docs/
     ├── protocol-CN105.md
-    └── troubleshooting.md
+    ├── troubleshooting.md
+    └── screenshot-0*.PNG    ← ảnh chụp giao diện web
 ```
 
 ### Cài đặt
