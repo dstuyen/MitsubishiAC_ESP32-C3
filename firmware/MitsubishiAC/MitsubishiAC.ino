@@ -66,7 +66,7 @@
 
 #include "web_ui.h"
 
-#define FW_VERSION "1.1.0"
+#define FW_VERSION "1.1.2"
 
 const char *WIFI_SSID = CFG_WIFI_SSID;
 const char *WIFI_PASS = CFG_WIFI_PASS;
@@ -453,10 +453,13 @@ uint8_t handlePacket(const uint8_t *p, int len) {
         case 0x02: {                 // settings
           bool  prevValid = ac.valid;
           bool  prevPower = ac.power;
+          bool  prevISee  = ac.iSee;
           float prevTemp  = ac.setTemp;
           ac.power = d[3];
-          ac.iSee = d[4] > 0x08;     // 0x08 flag = i-See sensor present
+          ac.iSee = d[4] > 0x08;     // +0x08 on the mode byte = i-See active
           ac.mode = ac.iSee ? d[4] - 0x08 : d[4];
+          if (prevValid && prevISee != ac.iSee)
+            addLog2(ac.iSee ? "i-See: ON" : "i-See: OFF", ac.iSee ? "i-See: BẬT" : "i-See: TẮT");
           if (d[11] != 0) { ac.halfDegMode = true;  ac.setTemp = (d[11] - 128) / 2.0f; }
           else            { ac.halfDegMode = false; ac.setTemp = 31 - d[5]; }
           ac.fan = d[6];
@@ -579,13 +582,13 @@ bool acSendPowerOff() {
   return transact(p, 22, 0x61);
 }
 
-// (power if setPower) + mode + temperature + fan (+ vertical vane unless KEEP)
-bool acSendFull(bool setPower, bool powerOn, uint8_t mode, float t, uint8_t fan, uint8_t vane) {
+// (power if setPower) + (mode if setMode) + temperature + fan (+ vertical vane unless KEEP)
+bool acSendFull(bool setPower, bool powerOn, bool setMode, uint8_t modeByte, float t, uint8_t fan, uint8_t vane) {
   uint8_t p[22];
   buildSetHeader(p);
-  p[6] = 0x02 | 0x04 | 0x08;
+  p[6] = 0x04 | 0x08;
   if (setPower) { p[6] |= 0x01; p[8] = powerOn ? 1 : 0; }
-  p[9] = mode;
+  if (setMode)  { p[6] |= 0x02; p[9] = modeByte; }
   putTemp(p, t);
   p[11] = fan;
   if (vane != KEEP) { p[6] |= 0x10; p[12] = vane; }
@@ -622,18 +625,28 @@ bool acPowerOffVerified() {
   return ok;
 }
 
+// i-See handling (tested on the author's unit):
+//  - The mode byte reported by the AC carries an i-See flag (+0x08).
+//  - Any SET that includes the mode turns i-See OFF, even when mode + 0x08 is sent.
+//    So the mode is sent ONLY when it actually changes (temperature / fan / vane / power keep i-See).
+//  - Pressing any button on the IR remote turns i-See back ON (the remote always sends it).
 bool acSetFullVerified(bool setPower, bool powerOn, uint8_t mode, float t, uint8_t fan, uint8_t vane) {
   espBusy = true;
+  bool modeChange = !ac.valid || ac.mode != mode;
+  bool iSeeLost   = modeChange && ac.valid && ac.iSee;
   bool ok = false;
   for (int i = 0; i < 3 && !ok; i++) {
     if (!connectedAC) acConnect();
-    acSendFull(setPower, powerOn, mode, t, fan, vane);
+    acSendFull(setPower, powerOn, modeChange, mode, t, fan, vane);
     delay(2000);
     ok = acRequest(0x02) && ac.mode == mode && (!setPower || ac.power == powerOn);
     if (ok && mode != 0x07) ok = fabs(ac.setTemp - t) < 0.1f;   // FAN mode has no set temperature
     if (!ok) delay(1000);
   }
   espBusy = false;
+  if (ok && iSeeLost && !ac.iSee)
+    addLog2("-> Mode changed: i-See is now off (press any remote button to turn it back on)",
+            "-> Đổi chế độ: i-See đã tắt (bấm 1 nút bất kỳ trên remote để bật lại)");
   return ok;
 }
 
@@ -1131,9 +1144,11 @@ void handleRoot() {
        T("Turn the AC off?", "Tắt máy lạnh?") + "')\">" + T("Off", "Tắt") + "</button>";
   h += String("</div></form><small>") +
        T("On = turn on with the selected settings. Apply = change settings, keep the on/off state. "
-         "After the AC turns off, On is locked for 3 minutes to protect the compressor.",
+         "After the AC turns off, On is locked for 3 minutes to protect the compressor. "
+         "Changing the mode turns i-See off; press any button on the remote to turn it back on.",
          "Bật = bật máy với cài đặt đang chọn. Áp dụng = đổi cài đặt, giữ nguyên bật/tắt. "
-         "Sau khi máy tắt, nút Bật bị khóa 3 phút để bảo vệ máy nén.") + "</small><hr>";
+         "Sau khi máy tắt, nút Bật bị khóa 3 phút để bảo vệ máy nén. "
+         "Đổi chế độ sẽ tắt i-See; bấm 1 nút bất kỳ trên remote để bật lại.") + "</small><hr>";
   sendPart(h);
 
   // One-shot ON / OFF timers
@@ -1205,7 +1220,7 @@ void handleRoot() {
   if (ac.valid) {
     addRow(h, T("Power", "Nguồn"), ac.power ? T("ON", "BẬT") : T("OFF", "TẮT"));
     addRow(h, T("Mode", "Chế độ"), modeName(ac.mode));
-    addRow(h, T("i-See sensor", "Cảm biến i-See"), ac.iSee ? T("Yes", "Có") : T("No", "Không"));
+    addRow(h, "i-See", ac.iSee ? T("On", "Bật") : T("Off", "Tắt"));
     addRow(h, T("Set temperature", "Nhiệt độ đặt"), fmtT(ac.setTemp) + " °C");
     addRow(h, T("Fan", "Quạt"), fanName(ac.fan));
     addRow(h, T("Vertical vane", "Cánh dọc"), vaneName(ac.vane));

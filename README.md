@@ -5,7 +5,15 @@ through the **CN105** port, using an **ESP32-C3**. No cloud, no Home Assistant r
 
 **[English](#english) | [Tiếng Việt](#tiếng-việt)**
 
-<!-- Add a screenshot of the web UI here, e.g.: ![Web UI](docs/screenshot.png) -->
+<p align="center">
+  <img src="docs/screenshot-01.PNG" width="250" alt="Status and control">
+  <img src="docs/screenshot-02.PNG" width="250" alt="Control and one-shot timers">
+  <img src="docs/screenshot-03.PNG" width="250" alt="24-hour chart">
+</p>
+<p align="center">
+  <img src="docs/screenshot-04.PNG" width="250" alt="Night schedule">
+  <img src="docs/screenshot-05.PNG" width="250" alt="Details and log">
+</p>
 
 ---
 
@@ -169,13 +177,15 @@ From now on, update over Wi-Fi (see [OTA](#firmware-updates-over-wi-fi-ota)).
 
 | Section | Content |
 |---------|---------|
-| **Trạng thái** (Status) | Power, set temperature, mode, room temperature, compressor (Hz, running/idle), error status, pending timers. Auto-refresh every 15 s. |
-| **Điều khiển ▶** (Control, collapsed) | Mode, temperature, fan, vertical vane + **Bật** (On), **Áp dụng** (Apply), **Tắt** (Off). Below: **Hẹn BẬT** (ON timer) and **Hẹn TẮT** (OFF timer). |
-| **Biểu đồ 24 giờ** (24 h chart) | Orange = room °C, blue = set °C, green = compressor Hz, grey = off, purple dashed = events. |
-| **Lịch đêm ▶** (Night schedule, collapsed) | Heading shows the summary, e.g. `00:00→24 · 01:00→25 · 02:00→26`. |
-| **Thông tin chi tiết** (Details) | All values supported by the unit. |
-| **Nhật ký** (Log) | Last 20 events. |
-| **Chẩn đoán ▶** (Diagnostics, collapsed) | Raw HEX replies, firmware, IP, MAC, Wi-Fi, uptime, free RAM. |
+| **AC status** | Power, set temperature, mode, room temperature, compressor (Hz, running/idle), error status, pending timers. Auto-refresh every 15 s. |
+| **Control ▶** (collapsed) | Mode, temperature, fan, vertical vane + **On**, **Apply**, **Off**. Below: **ON timer** and **OFF timer** (one-shot). |
+| **24-hour chart** | Orange = room °C, blue = set °C, green = compressor Hz, grey = off, purple dashed = events. |
+| **Night schedule ▶** (collapsed) | Heading shows the summary, e.g. `00:00→24 · 01:00→25 · 02:00→26`. |
+| **Details** | All values supported by the unit (incl. i-See on/off). |
+| **Log** | Last 20 events. |
+| **Diagnostics ▶** (collapsed) | Raw HEX replies, firmware, IP, MAC, Wi-Fi, uptime, free RAM. |
+
+Language: **English** (default) or **Tiếng Việt**, selected at the top right of the page and remembered per browser.
 
 Note: time inputs follow the browser/OS locale (e.g. `12:00 AM` = 00:00 midnight).
 
@@ -185,7 +195,7 @@ Note: time inputs follow the browser/OS locale (e.g. `12:00 AM` = 00:00 midnight
 - A temperature slot runs only if the AC is **ON** and in **COOL** mode, and sets exactly that temperature.
 - **Respect manual changes:** after at least one slot has run tonight, changing the temperature with the
   remote or on the web skips the remaining temperature slots. Cleared when the AC turns off or at 12:00 noon
-  (or with the "Cho lịch chạy lại" link).
+  (or with the "Resume schedule" link).
 - A setting made *before* the first slot (e.g. 23 °C at bedtime) is **not** a manual change.
 - An "off" slot turns the AC off if it is on.
 - The night schedule **never turns the AC on.** Missed slots (power cut, no Wi-Fi) are not re-run.
@@ -206,7 +216,7 @@ Note: time inputs follow the browser/OS locale (e.g. `12:00 AM` = 00:00 midnight
 1. Laptop on the same network as the ESP.
 2. Arduino IDE → **Tools → Port → Network ports → `<hostname> at <IP>`** (may take 10–30 s to appear).
 3. **Upload**, enter `CFG_OTA_PASS`.
-4. Check the version in **Chẩn đoán** after ~30 s.
+4. Check the version in **Diagnostics** after ~30 s.
 
 ⚠️ Always keep the ArduinoOTA code in future firmware, otherwise you must open the unit and use USB again.
 The chart is saved to flash automatically before an OTA upload.
@@ -234,7 +244,10 @@ More: [docs/troubleshooting.md](docs/troubleshooting.md).
 - The web UI has **no password** — anyone on the same Wi-Fi network can control the AC.
   Do **not** expose port 80 to the Internet.
 - Chart hour labels assume a fixed UTC offset (no daylight saving).
-- Tested on one Mitsubishi indoor unit with an i-See sensor. Other models may behave differently.
+- **i-See:** changing the **mode** through CN105 turns i-See off on the author's unit (sending the i-See flag
+  does not help). Temperature, fan, vane and on/off changes keep it. Press any button on the IR remote to turn
+  i-See back on. The log shows `i-See: ON/OFF` whenever it changes.
+- Tested on one Mitsubishi indoor unit with i-See. Other models may behave differently.
 
 ### Credits
 
@@ -268,7 +281,7 @@ This project is an independent implementation; no code was copied from those pro
 
 ### Tính năng
 
-- **Trang web chạy ngay trên ESP32-C3**, truy cập qua IP cố định (mặc định `http://192.168.1.251`)
+- **Trang web chạy ngay trên ESP32-C3** (giao diện tiếng Anh hoặc tiếng Việt, chọn ở góc trên), truy cập qua IP cố định (mặc định `http://192.168.1.251`)
   bằng điện thoại hoặc máy tính cùng mạng, không cần cài gì thêm.
 - **Trạng thái trực tiếp** (tự cập nhật mỗi 15 giây): nguồn, chế độ, nhiệt độ đặt và nhiệt độ phòng,
   tần số máy nén, trạng thái lỗi. Tiêu đề **xanh khi máy bật**, đen khi tắt, xám khi mất kết nối.
@@ -408,13 +421,15 @@ Từ đây trở đi, cập nhật firmware qua WiFi (xem phần [OTA](#cập-nh
 
 | Phần | Nội dung |
 |------|----------|
-| **Trạng thái** | Nguồn, nhiệt độ đặt, chế độ, nhiệt độ phòng, máy nén (Hz, đang chạy / nghỉ), trạng thái lỗi, các hẹn giờ đang chờ. Tự cập nhật mỗi 15 giây. |
-| **Điều khiển ▶** (thu gọn) | Chế độ, nhiệt độ, quạt, cánh dọc và 3 nút **Bật**, **Áp dụng**, **Tắt**. Bên dưới là **Hẹn BẬT** và **Hẹn TẮT**. |
-| **Biểu đồ 24 giờ** | Đường cam: nhiệt độ phòng. Xanh dương: nhiệt độ đặt. Xanh lá: tần số máy nén. Vùng xám: máy tắt. Vạch tím đứt: sự kiện lịch / hẹn giờ. |
-| **Lịch đêm ▶** (thu gọn) | Dòng tiêu đề hiện tóm tắt lịch, ví dụ `00:00→24 · 01:00→25 · 02:00→26`. |
-| **Thông tin chi tiết** | Các giá trị mà máy lạnh có hỗ trợ. |
-| **Nhật ký** | 20 sự kiện gần nhất. |
-| **Chẩn đoán ▶** (thu gọn) | Dữ liệu HEX, phiên bản firmware, IP, MAC, sóng WiFi, thời gian chạy, RAM trống. |
+| **Trạng thái** (AC status) | Nguồn, nhiệt độ đặt, chế độ, nhiệt độ phòng, máy nén (Hz, đang chạy / nghỉ), trạng thái lỗi, các hẹn giờ đang chờ. Tự cập nhật mỗi 15 giây. |
+| **Điều khiển ▶** (Control, thu gọn) | Chế độ, nhiệt độ, quạt, cánh dọc và 3 nút **Bật**, **Áp dụng**, **Tắt**. Bên dưới là **Hẹn BẬT** và **Hẹn TẮT**. |
+| **Biểu đồ 24 giờ** (24-hour chart) | Đường cam: nhiệt độ phòng. Xanh dương: nhiệt độ đặt. Xanh lá: tần số máy nén. Vùng xám: máy tắt. Vạch tím đứt: sự kiện lịch / hẹn giờ. |
+| **Lịch đêm ▶** (Night schedule, thu gọn) | Dòng tiêu đề hiện tóm tắt lịch, ví dụ `00:00→24 · 01:00→25 · 02:00→26`. |
+| **Thông tin chi tiết** (Details) | Các giá trị mà máy lạnh có hỗ trợ, kể cả trạng thái i-See bật/tắt. |
+| **Nhật ký** (Log) | 20 sự kiện gần nhất. |
+| **Chẩn đoán ▶** (Diagnostics, thu gọn) | Dữ liệu HEX, phiên bản firmware, IP, MAC, sóng WiFi, thời gian chạy, RAM trống. |
+
+Ngôn ngữ: **English** (mặc định) hoặc **Tiếng Việt**, chọn ở góc trên bên phải trang; mỗi trình duyệt tự nhớ lựa chọn.
 
 Lưu ý: ô chọn giờ hiển thị theo cài đặt của trình duyệt / hệ điều hành, ví dụ `12:00 AM` là 00:00 (nửa đêm).
 
@@ -472,7 +487,10 @@ Xem thêm (tiếng Anh): [docs/troubleshooting.md](docs/troubleshooting.md).
 - Trang web **không có mật khẩu**: ai dùng chung mạng WiFi cũng điều khiển được máy lạnh.
   **Không** mở cổng 80 ra Internet.
 - Nhãn giờ trên biểu đồ tính theo múi giờ cố định, không hỗ trợ giờ mùa hè.
-- Mới thử nghiệm trên một dàn lạnh Mitsubishi có cảm biến i-See. Các model khác có thể hoạt động khác.
+- **i-See:** trên máy của tác giả, đổi **chế độ** qua CN105 sẽ làm tắt i-See (gửi kèm cờ i-See cũng không giữ được).
+  Đổi nhiệt độ, quạt, cánh đảo, bật/tắt máy thì i-See vẫn giữ nguyên. Bấm 1 nút bất kỳ trên remote để bật lại i-See.
+  Nhật ký ghi `i-See: BẬT/TẮT` mỗi khi trạng thái này thay đổi.
+- Mới thử nghiệm trên một dàn lạnh Mitsubishi có i-See. Các model khác có thể hoạt động khác.
 
 ### Ghi nhận
 

@@ -33,7 +33,7 @@ checksum = (0xFC - sum(all previous bytes)) & 0xFF
 | Code | Field | Decoding | Verified on author's unit |
 |------|-------|----------|---------------------------|
 | `02` | Power | `d[3]`: 0 = off, 1 = on | ✅ |
-| `02` | Mode | `d[4]`: 1 HEAT, 2 DRY, 3 COOL, 7 FAN, 8 AUTO; +0x08 when an i-See sensor is present | ✅ (`0B` = COOL + i-See) |
+| `02` | Mode | `d[4]`: 1 HEAT, 2 DRY, 3 COOL, 7 FAN, 8 AUTO; +0x08 when **i-See is active** | ✅ (`0B` = COOL + i-See on, `03` = COOL + i-See off) |
 | `02` | Set temperature | `d[11] != 0` → `(d[11]-128)/2`; else `31 - d[5]` | ✅ (`d[11] = 0`, whole degrees only) |
 | `02` | Fan | `d[6]`: 0 AUTO, 1 QUIET, 2 = 1, 3 = 2, 5 = 3, 6 = 4 | ✅ |
 | `02` | Vertical vane | `d[7]`: 0 AUTO, 1–5, 7 SWING | ✅ |
@@ -75,3 +75,20 @@ Example replies captured on the author's unit (COOL, 20 °C, fan 1, room 25 °C,
 
 Only the fields whose flag is set are changed; the others are kept by the AC.
 The firmware always reads the settings back after a SET and retries up to 3 times.
+
+## i-See behaviour (author's unit, firmware 1.1.2)
+
+The +0x08 flag on the mode byte means **i-See is active**, not merely that the sensor exists.
+Tested with an IR remote that has **no i-See button**:
+
+| Action | i-See afterwards |
+|--------|------------------|
+| Any button pressed on the IR remote | **On** (the remote always sends i-See on) |
+| SET without the mode flag (temperature, fan, vane, power) | unchanged |
+| SET with the mode flag and a plain mode code (e.g. `03`) | **Off** |
+| SET with the mode flag and mode + 0x08 (e.g. `0A` for DRY) | **Off** (sending the flag does not keep i-See) |
+
+Consequences in the firmware:
+- The mode is included in a SET **only when it actually changes**.
+- After a mode change from the web, the log says i-See is off; pressing any remote button turns it back on.
+- No CN105 command is known that turns i-See back on.
